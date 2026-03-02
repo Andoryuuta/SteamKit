@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using SteamKit2.Internal;
 
@@ -169,8 +170,11 @@ namespace SteamKit2
         /// <param name="appId">The ID of app for which we're requesting a list of lobbies.</param>
         /// <param name="filters">An optional list of filters.</param>
         /// <param name="maxLobbies">An optional maximum number of lobbies that will be returned.</param>
+        /// <param name="cellId">An optional cell ID override. If null, uses the session's CellID.</param>
+        /// <param name="publicIp">An optional public IP override. If null, uses the session's PublicIP.</param>
         /// <returns><c>null</c>, if the request could not be submitted i.e. not yet logged in. Otherwise, an <see cref="AsyncJob{GetLobbyListCallback}"/>.</returns>
-        public AsyncJob<GetLobbyListCallback>? GetLobbyList( uint appId, List<Lobby.Filter>? filters = null, int maxLobbies = -1 )
+        public AsyncJob<GetLobbyListCallback>? GetLobbyList( uint appId, List<Lobby.Filter>? filters = null, int maxLobbies = -1,
+            uint? cellId = null, IPAddress? publicIp = null )
         {
             if ( Client.CellID == null )
             {
@@ -182,8 +186,8 @@ namespace SteamKit2
                 Body =
                 {
                     app_id = appId,
-                    cell_id = Client.CellID.Value,
-                    public_ip = NetHelpers.GetMsgIPAddress( Client.PublicIP! ),
+                    cell_id = cellId ?? Client.CellID.Value,
+                    public_ip = NetHelpers.GetMsgIPAddress( publicIp ?? Client.PublicIP! ),
                     num_lobbies_requested = maxLobbies
                 },
                 SourceJobID = Client.GetNextJobID()
